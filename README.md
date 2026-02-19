@@ -134,9 +134,103 @@ pdf-rag-n8n-workflow/
 └── README.md
 ```
 
+## How to Test / Verify It Works
+
+Follow these steps to confirm both pipelines are working correctly after setup.
+
+### Step 1 — Verify Qdrant is Running
+
+Open your browser and go to:
+```
+http://localhost:6333/dashboard
+```
+You should see the Qdrant dashboard. If it loads, Qdrant is up.
+
+Alternatively, check via terminal:
+```bash
+curl http://localhost:6333/healthz
+```
+Expected response: `{"title":"qdrant - vector search engine","version":"..."}`
+
+---
+
+### Step 2 — Run the Ingestion Pipeline
+
+1. Open n8n and go to the **PDF RAG System - Complete** workflow
+2. Click **Execute Workflow** (top right or bottom bar)
+3. Watch each node turn **green** one by one — that means it succeeded
+4. If any node turns **red**, click it to see the error log
+
+**What success looks like:**
+- HTTP Request node → returns binary PDF data
+- Extract from File → returns extracted text
+- Qdrant Vector Store → shows `X items inserted` in the output panel
+
+---
+
+### Step 3 — Verify Vectors Were Stored in Qdrant
+
+After running ingestion, check the collection was created:
+```bash
+curl http://localhost:6333/collections/pdf_knowledge_base
+```
+
+You should see a response like:
+```json
+{
+  "result": {
+    "status": "green",
+    "vectors_count": 150
+  }
+}
+```
+`vectors_count` will be greater than 0 if the PDF was embedded successfully.
+
+---
+
+### Step 4 — Test the Chat / Q&A Pipeline
+
+1. Click **Open Chat** at the bottom of the n8n canvas
+2. Type a question related to the PDF content, for example:
+   - `"What is this document about?"`
+   - `"Summarize the key points"`
+   - `"What does section 2 say?"`
+3. Press Enter and wait for the response
+
+**What success looks like:**
+- The response is specific to your PDF content (not a generic answer)
+- The answer references actual information from the document
+- Response arrives within a few seconds
+
+---
+
+### Step 5 — Quick Smoke Test Checklist
+
+| Check | Expected Result |
+|---|---|
+| Qdrant dashboard loads at `localhost:6333` | ✅ Dashboard visible |
+| All ingestion nodes turn green | ✅ No red nodes |
+| `vectors_count > 0` in Qdrant collection | ✅ Vectors stored |
+| Chat returns PDF-specific answer | ✅ Grounded response |
+| Chat does NOT hallucinate off-topic info | ✅ Stays within document context |
+
+---
+
+### Common Issues
+
+| Problem | Fix |
+|---|---|
+| HTTP Request fails | Check the Google Drive link is public (Anyone with link) |
+| Qdrant node fails | Make sure Qdrant is running on port 6333 |
+| No vectors stored | Check OpenAI API key is valid and has credits |
+| Chat gives generic answers | Re-run ingestion — vectors may not have been inserted |
+| n8n workflow not activating | Toggle the workflow to **Active** in the top bar |
+
+---
+
 ---
 
 ## Built By
 
-**Ratheesh** — CS student building AI/ML projects.  
-Connect on [LinkedIn](https://www.linkedin.com/in/ratheesh) | [GitHub](https://github.com/Ratheesh-2)
+**Ratheesh** — student building AI/ML projects.  
+Connect on [LinkedIn](https://www.linkedin.com/in/ratheesh7/) | [GitHub](https://github.com/Ratheesh-2)
